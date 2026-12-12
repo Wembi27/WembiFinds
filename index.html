@@ -66,4 +66,33 @@ $('productForm').onsubmit=e=>{e.preventDefault();let link=safeUrl($('plink').val
 products.push({id:crypto.randomUUID?.()||String(Date.now()),name:$('pname').value.trim(),cat:$('pcat').value.trim(),price:$('pprice').value, image:$('pimage').value.trim(),link,desc:$('pdesc').value.trim(),created:Date.now()});save();e.target.reset();$('modal').close()};
 render();
 </script>
+ <script type="module"
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  getDocs
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+ const firebaseConfig = {
+    apiKey: "AIzaSyB9zWsWf9YUoIoRiEP_HjrNImIAeEsE56k",
+    authDomain: "wembifinds.firebaseapp.com",
+    projectId: "wembifinds",
+    storageBucket: "wembifinds.firebasestorage.app",
+    messagingSenderId: "645522713922",
+    appId: "1:645522713922:web:8503787e56f897393c6cdb"
+  };
+  const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function pobierzProdukty() {
+  try {
+    const snapshot = await getDocs(collection(db, "produkty"));
+    console.log("Produkty z Firebase:", snapshot.docs.map(doc => doc.data()));
+  } catch (error) {
+    console.error("Błąd Firebase:", error);
+  }
+}
+
+pobierzProdukty();
+ </script>
 </body></html>
