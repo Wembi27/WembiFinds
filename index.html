@@ -66,7 +66,7 @@ $('productForm').onsubmit=e=>{e.preventDefault();let link=safeUrl($('plink').val
 products.push({id:crypto.randomUUID?.()||String(Date.now()),name:$('pname').value.trim(),cat:$('pcat').value.trim(),price:$('pprice').value, image:$('pimage').value.trim(),link,desc:$('pdesc').value.trim(),created:Date.now()});save();e.target.reset();$('modal').close()};
 render();
 </script>
- <script type="module"
+ <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
   getFirestore,
