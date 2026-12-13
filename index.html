@@ -69,7 +69,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 </dialog>
 <script>
 const KEY='wembifinds_products_v1';
-let products=JSON.parse(localStorage.getItem(KEY)||'[]'), active='Wszystkie';
+let products = [], active = 'Wszystkie';
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render()}
 function money(v){return v===''||v==null?'Sprawdź cenę':new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'}).format(Number(v))}
