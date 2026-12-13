@@ -70,12 +70,17 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script>
 const KEY='wembifinds_products_v1';
 let products = [], active = 'Wszystkie';
+let czyAdmin = false;
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render()}
 function money(v){return v===''||v==null?'Sprawdź cenę':new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'}).format(Number(v))}
 function safeUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
   window.ustawProdukty = function(noweProdukty) {
   products = noweProdukty;
+    window.ustawStatusAdmina = function(status) {
+  czyAdmin = status;
+  render();
+};
   render();
 };
   window.usunProdukt = async function(id) {
@@ -101,10 +106,12 @@ function render(){
  $('count').textContent=`Liczba produktów: ${list.length}`;
  $('grid').innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${escAttr(safeUrl(p.image))}" alt="${escAttr(p.name)}" loading="lazy" onerror="this.parentElement.textContent='Brak zdjęcia'">`:'Brak zdjęcia'}</div><div class="info"><div class="tag">${esc(p.cat)}</div><h3>${esc(p.name)}</h3><div class="desc">${esc(p.desc||'')}</div><div class="bottom">
   <div class="price">${money(p.price)}</div>
+  ${czyAdmin ? `
   <div class="admin-actions">
     <button onclick="edytujProdukt('${p.id}')">Edytuj</button>
     <button onclick="usunProdukt('${p.id}')">Usuń</button>
-  </div><a class="open" href="${escAttr(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Zobacz ofertę ↗</a></div></div></article>`).join(''):'<div class="empty"><strong>Nie ma tu jeszcze produktów.</strong><br>Dodaj pierwszy produkt przyciskiem „Dodaj produkt”.</div>';
+  </div>
+` : ''} <a class="open" href="${escAttr(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Zobacz ofertę ↗</a></div></div></article>`).join(''):'<div class="empty"><strong>Nie ma tu jeszcze produktów.</strong><br>Dodaj pierwszy produkt przyciskiem „Dodaj produkt”.</div>';
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function escAttr(s){return esc(s)}
@@ -152,7 +159,12 @@ render();
 </script>
  <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-   import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+   import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
   getFirestore,
   collection,
@@ -173,7 +185,15 @@ import {
   const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+const ADMIN_UID = "6PoP4Ovh9EOb0tTi77MRrdgQ1Nn2";
 
+onAuthStateChanged(auth, (user) => {
+  const czyAdmin = user && user.uid === ADMIN_UID;
+
+  if (window.ustawStatusAdmina) {
+    window.ustawStatusAdmina(!!czyAdmin);
+  }
+});
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
   e.preventDefault();
 
