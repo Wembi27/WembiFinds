@@ -78,6 +78,19 @@ function safeUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.pr
   products = noweProdukty;
   render();
 };
+  window.usunProdukt = async function(id) {
+  if (!confirm("Czy na pewno chcesz usunąć ten produkt?")) return;
+
+  try {
+    await window.usunZFirebase(id);
+    products = products.filter(p => p.id !== id);
+    render();
+    alert("Produkt został usunięty!");
+  } catch (error) {
+    console.error(error);
+    alert("Nie udało się usunąć produktu.");
+  }
+};
 function render(){
  let cats=['Wszystkie',...new Set(products.map(p=>p.cat).filter(Boolean))];
  if(!cats.includes(active))active='Wszystkie';
@@ -86,7 +99,12 @@ function render(){
  let q=$('search').value.trim().toLowerCase(), list=products.filter(p=>(active==='Wszystkie'||p.cat===active)&&[p.name,p.cat,p.desc].join(' ').toLowerCase().includes(q));
  switch($('sort').value){case'low':list.sort((a,b)=>(a.price===''?Infinity:+a.price)-(b.price===''?Infinity:+b.price));break;case'high':list.sort((a,b)=>(b.price===''?-Infinity:+b.price)-(a.price===''?-Infinity:+a.price));break;case'az':list.sort((a,b)=>a.name.localeCompare(b.name,'pl'));break;default:list.sort((a,b)=>b.created-a.created)}
  $('count').textContent=`Liczba produktów: ${list.length}`;
- $('grid').innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${escAttr(safeUrl(p.image))}" alt="${escAttr(p.name)}" loading="lazy" onerror="this.parentElement.textContent='Brak zdjęcia'">`:'Brak zdjęcia'}</div><div class="info"><div class="tag">${esc(p.cat)}</div><h3>${esc(p.name)}</h3><div class="desc">${esc(p.desc||'')}</div><div class="bottom"><div class="price">${money(p.price)}</div><a class="open" href="${escAttr(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Zobacz ofertę ↗</a></div></div></article>`).join(''):'<div class="empty"><strong>Nie ma tu jeszcze produktów.</strong><br>Dodaj pierwszy produkt przyciskiem „Dodaj produkt”.</div>';
+ $('grid').innerHTML=list.length?list.map(p=>`<article class="card"><div class="photo">${p.image?`<img src="${escAttr(safeUrl(p.image))}" alt="${escAttr(p.name)}" loading="lazy" onerror="this.parentElement.textContent='Brak zdjęcia'">`:'Brak zdjęcia'}</div><div class="info"><div class="tag">${esc(p.cat)}</div><h3>${esc(p.name)}</h3><div class="desc">${esc(p.desc||'')}</div><div class="bottom">
+  <div class="price">${money(p.price)}</div>
+  <div class="admin-actions">
+    <button onclick="edytujProdukt('${p.id}')">Edytuj</button>
+    <button onclick="usunProdukt('${p.id}')">Usuń</button>
+  </div><a class="open" href="${escAttr(safeUrl(p.link))}" target="_blank" rel="noopener noreferrer">Zobacz ofertę ↗</a></div></div></article>`).join(''):'<div class="empty"><strong>Nie ma tu jeszcze produktów.</strong><br>Dodaj pierwszy produkt przyciskiem „Dodaj produkt”.</div>';
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function escAttr(s){return esc(s)}
@@ -139,7 +157,10 @@ import {
   getFirestore,
   collection,
   getDocs,
-  addDoc
+  addDoc,
+  doc,
+  deleteDoc,
+  updateDoc
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
  const firebaseConfig = {
     apiKey: "AIzaSyB9zWsWf9YUoIoRiEP_HjrNImIAeEsE56k",
@@ -188,6 +209,23 @@ setTimeout(() => {
     alert("Nie udało się zapisać produktu.");
     throw error;
   }
+};
+   window.usunZFirebase = async function(id) {
+  if (!auth.currentUser) {
+    alert("Musisz być zalogowany jako administrator.");
+    return;
+  }
+
+  await deleteDoc(doc(db, "products", id));
+};
+
+window.edytujWFirebase = async function(id, dane) {
+  if (!auth.currentUser) {
+    alert("Musisz być zalogowany jako administrator.");
+    return;
+  }
+
+  await updateDoc(doc(db, "products", id), dane);
 };
 async function pobierzProdukty() {
   try {
