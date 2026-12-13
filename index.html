@@ -70,6 +70,7 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <script>
 const KEY='wembifinds_products_v1';
 let products = [], active = 'Wszystkie';
+  let edytowanyProduktId = null;
 let czyAdmin = false;
 const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render()}
@@ -96,6 +97,22 @@ function safeUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.pr
     alert("Nie udało się usunąć produktu.");
   }
 };
+  window.edytujProdukt = function(id) {
+  const produkt = products.find(p => p.id === id);
+  if (!produkt) return;
+
+  edytowanyProduktId = id;
+
+  $('pname').value = produkt.name || '';
+  $('pcat').value = produkt.cat || '';
+  $('pprice').value = produkt.price || '';
+  $('pimage').value = produkt.image || '';
+  $('plink').value = produkt.link || '';
+  $('pdesc').value = produkt.desc || '';
+
+  $('modal').showModal();
+};
+  
 function render(){
  let cats=['Wszystkie',...new Set(products.map(p=>p.cat).filter(Boolean))];
  if(!cats.includes(active))active='Wszystkie';
@@ -130,22 +147,54 @@ $('productForm').onsubmit = async e => {
     return;
   }
 
-  const produkt = {
-    id: crypto.randomUUID?.() || String(Date.now()),
+  const dane = {
     name: $('pname').value.trim(),
     cat: $('pcat').value.trim(),
     price: $('pprice').value,
     image: $('pimage').value.trim(),
     link: link,
-    desc: $('pdesc').value.trim(),
-    created: Date.now()
+    desc: $('pdesc').value.trim()
   };
 
   try {
-    await window.zapiszProdukt(produkt);
+    if (edytowanyProduktId) {
+      await window.edytujWFirebase(edytowanyProduktId, dane);
 
-    products.push(produkt);
+      products = products.map(p =>
+        p.id === edytowanyProduktId ? {...p, ...dane} : p
+      );
+
+      edytowanyProduktId = null;
+      alert('Produkt został zaktualizowany!');
+    } else {
+      const produkt = {
+        id: crypto.randomUUID?.() || String(Date.now()),
+        ...dane,
+        created: Date.now()
+      };
+
+      await window.zapiszProdukt(produkt);
+
+      products.push(produkt);
+      alert('Produkt został dodany!');
+    }
+
     render();
+    e.target.reset();
+    $('modal').close();
+
+  } catch (error) {
+    console.error(error);
+    alert('Nie udało się zapisać zmian.');
+  }
+};
+
+  try {
+  const firebaseId = await window.zapiszProdukt(produkt);
+
+produkt.id = firebaseId;
+products.push(produkt);
+render();
 
     e.target.reset();
     $('modal').close();
@@ -214,16 +263,21 @@ setTimeout(() => {
 });
    window.zapiszProdukt = async function(produkt) {
   try {
-    if (!auth.currentUser) {
-      throw new Error("Nie jesteś zalogowany.");
+    if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+      throw new Error("Brak uprawnień administratora.");
     }
 
-    await addDoc(collection(db, "products"), {
-      ...produkt,
+    const { id, ...dane } = produkt;
+
+    const docRef = await addDoc(collection(db, "products"), {
+      ...dane,
       created: Date.now()
     });
 
     console.log("Produkt zapisany w Firebase!");
+
+    return docRef.id;
+
   } catch (error) {
     console.error("Błąd zapisu produktu:", error);
     alert("Nie udało się zapisać produktu.");
