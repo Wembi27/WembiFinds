@@ -41,6 +41,32 @@ dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);bo
 <div class="field wide"><label for="plink">Link do produktu *</label><input id="plink" type="url" required placeholder="https://…"></div>
 <div class="field wide"><label for="pdesc">Krótki opis</label><textarea id="pdesc" rows="2" maxlength="180" placeholder="Kilka słów o produkcie…"></textarea></div>
 </div><div class="actions"><button type="button" class="btn" id="cancel">Anuluj</button><button class="btn primary" type="submit">Zapisz produkt</button></div><p class="note">Dane zapisują się w tej przeglądarce. Zobacz ważną informację w instrukcji dołączonej do projektu.</p></form></dialog>
+<dialog id="loginModal">
+  <form id="loginForm">
+    <h2>Logowanie administratora</h2>
+
+    <div class="field">
+      <label for="adminEmail">E-mail</label>
+      <input id="adminEmail" type="email" required>
+    </div>
+
+    <div class="field">
+      <label for="adminPassword">Hasło</label>
+      <input id="adminPassword" type="password" required>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn"
+        onclick="document.getElementById('loginModal').close()">
+        Anuluj
+      </button>
+      <button class="btn primary" type="submit">
+        Zaloguj
+      </button>
+    </div>
+    <p id="loginError" class="note"></p>
+  </form>
+</dialog>
 <script>
 const KEY='wembifinds_products_v1';
 let products=JSON.parse(localStorage.getItem(KEY)||'[]'), active='Wszystkie';
