@@ -94,6 +94,7 @@ render();
 </script>
  <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+   import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 import {
   getFirestore,
   collection,
@@ -109,7 +110,24 @@ import {
   };
   const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const auth = getAuth(app);
 
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const email = document.getElementById("adminEmail").value;
+  const password = document.getElementById("adminPassword").value;
+  const errorBox = document.getElementById("loginError");
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+    errorBox.textContent = "Zalogowano pomyślnie!";
+    document.getElementById("loginModal").close();
+  } catch (error) {
+    errorBox.textContent = "Błędny e-mail lub hasło.";
+    console.error(error);
+  }
+});
 async function pobierzProdukty() {
   try {
     const snapshot = await getDocs(collection(db, "products"));
