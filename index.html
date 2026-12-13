@@ -230,19 +230,18 @@ setTimeout(() => {
     throw error;
   }
 };
-   window.usunZFirebase = async function(id) {
-  if (!auth.currentUser) {
-    alert("Musisz być zalogowany jako administrator.");
-    return;
+ window.usunZFirebase = async function(id) {
+  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+    alert("Brak uprawnień administratora.");
+    throw new Error("Brak uprawnień.");
   }
 
   await deleteDoc(doc(db, "products", id));
-};
-
+};  
 window.edytujWFirebase = async function(id, dane) {
-  if (!auth.currentUser) {
-    alert("Musisz być zalogowany jako administrator.");
-    return;
+  if (!auth.currentUser || auth.currentUser.uid !== ADMIN_UID) {
+    alert("Brak uprawnień administratora.");
+    throw new Error("Brak uprawnień.");
   }
 
   await updateDoc(doc(db, "products", id), dane);
