@@ -86,7 +86,10 @@ function render(){
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function escAttr(s){return esc(s)}
-$('adminBtn').onclick=()=>$('modal').showModal();$('cancel').onclick=()=>$('modal').close();
+$('adminBtn').onclick=()=>{
+  $('loginModal').showModal();
+};
+$('cancel').onclick=()=>$('modal').close();
 $('search').addEventListener('input',render);$('searchBtn').onclick=render;$('sort').onchange=render;
 $('productForm').onsubmit=e=>{e.preventDefault();let link=safeUrl($('plink').value);if(link==='#'){alert('Wklej prawidłowy link https:// lub http://');return}
 products.push({id:crypto.randomUUID?.()||String(Date.now()),name:$('pname').value.trim(),cat:$('pcat').value.trim(),price:$('pprice').value, image:$('pimage').value.trim(),link,desc:$('pdesc').value.trim(),created:Date.now()});save();e.target.reset();$('modal').close()};
