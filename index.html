@@ -91,8 +91,41 @@ $('adminBtn').onclick=()=>{
 };
 $('cancel').onclick=()=>$('modal').close();
 $('search').addEventListener('input',render);$('searchBtn').onclick=render;$('sort').onchange=render;
-$('productForm').onsubmit=e=>{e.preventDefault();let link=safeUrl($('plink').value);if(link==='#'){alert('Wklej prawidłowy link https:// lub http://');return}
-products.push({id:crypto.randomUUID?.()||String(Date.now()),name:$('pname').value.trim(),cat:$('pcat').value.trim(),price:$('pprice').value, image:$('pimage').value.trim(),link,desc:$('pdesc').value.trim(),created:Date.now()});save();e.target.reset();$('modal').close()};
+$('productForm').onsubmit = async e => {
+  e.preventDefault();
+
+  let link = safeUrl($('plink').value);
+
+  if (link === '#') {
+    alert('Wklej prawidłowy link https:// lub http://');
+    return;
+  }
+
+  const produkt = {
+    id: crypto.randomUUID?.() || String(Date.now()),
+    name: $('pname').value.trim(),
+    cat: $('pcat').value.trim(),
+    price: $('pprice').value,
+    image: $('pimage').value.trim(),
+    link: link,
+    desc: $('pdesc').value.trim(),
+    created: Date.now()
+  };
+
+  try {
+    await window.zapiszProdukt(produkt);
+
+    products.push(produkt);
+    render();
+
+    e.target.reset();
+    $('modal').close();
+
+    alert('Produkt został dodany!');
+  } catch (error) {
+    console.error(error);
+  }
+};
 render();
 </script>
  <script type="module">
@@ -101,7 +134,8 @@ render();
 import {
   getFirestore,
   collection,
-  getDocs
+  getDocs,
+  addDoc
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
  const firebaseConfig = {
     apiKey: "AIzaSyB9zWsWf9YUoIoRiEP_HjrNImIAeEsE56k",
@@ -133,6 +167,24 @@ setTimeout(() => {
     console.error(error);
   }
 });
+   window.zapiszProdukt = async function(produkt) {
+  try {
+    if (!auth.currentUser) {
+      throw new Error("Nie jesteś zalogowany.");
+    }
+
+    await addDoc(collection(db, "products"), {
+      ...produkt,
+      created: Date.now()
+    });
+
+    console.log("Produkt zapisany w Firebase!");
+  } catch (error) {
+    console.error("Błąd zapisu produktu:", error);
+    alert("Nie udało się zapisać produktu.");
+    throw error;
+  }
+};
 async function pobierzProdukty() {
   try {
     const snapshot = await getDocs(collection(db, "products"));
