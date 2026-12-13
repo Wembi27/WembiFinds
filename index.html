@@ -237,10 +237,15 @@ const auth = getAuth(app);
 const ADMIN_UID = "6PoP4Ovh9EOb0tTi77MRrdgQ1Nn2";
 
 onAuthStateChanged(auth, (user) => {
-  const czyAdmin = user && user.uid === ADMIN_UID;
+  const isAdmin = !!user && user.uid === ADMIN_UID;
 
-  if (window.ustawStatusAdmina) {
-    window.ustawStatusAdmina(!!czyAdmin);
+  console.log("Zalogowany użytkownik:", user?.uid || "brak");
+  console.log("Czy administrator:", isAdmin);
+
+  if (typeof window.ustawStatusAdmina === "function") {
+    window.ustawStatusAdmina(isAdmin);
+  } else {
+    console.error("Nie znaleziono funkcji ustawStatusAdmina!");
   }
 });
 document.getElementById("loginForm").addEventListener("submit", async (e) => {
