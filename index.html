@@ -125,7 +125,9 @@ document.getElementById("loginForm").addEventListener("submit", async (e) => {
   try {
     await signInWithEmailAndPassword(auth, email, password);
 document.getElementById("loginModal").close();
-document.getElementById("modal").showModal();
+setTimeout(() => {
+  document.getElementById("modal").showModal();
+}, 300);
   } catch (error) {
     errorBox.textContent = "Błędny e-mail lub hasło.";
     console.error(error);
