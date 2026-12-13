@@ -86,7 +86,7 @@ const db = getFirestore(app);
 
 async function pobierzProdukty() {
   try {
-    const snapshot = await getDocs(collection(db, "produkty"));
+    const snapshot = await getDocs(collection(db, "products"));
     console.log("Produkty z Firebase:", snapshot.docs.map(doc => doc.data()));
   } catch (error) {
     console.error("Błąd Firebase:", error);
