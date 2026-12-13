@@ -74,6 +74,10 @@ const $=id=>document.getElementById(id);
 function save(){localStorage.setItem(KEY,JSON.stringify(products));render()}
 function money(v){return v===''||v==null?'Sprawdź cenę':new Intl.NumberFormat('pl-PL',{style:'currency',currency:'PLN'}).format(Number(v))}
 function safeUrl(v){try{let u=new URL(v);return ['http:','https:'].includes(u.protocol)?u.href:'#'}catch{return '#'}}
+  window.ustawProdukty = function(noweProdukty) {
+  products = noweProdukty;
+  render();
+};
 function render(){
  let cats=['Wszystkie',...new Set(products.map(p=>p.cat).filter(Boolean))];
  if(!cats.includes(active))active='Wszystkie';
@@ -188,7 +192,14 @@ setTimeout(() => {
 async function pobierzProdukty() {
   try {
     const snapshot = await getDocs(collection(db, "products"));
-    console.log("Produkty z Firebase:", snapshot.docs.map(doc => doc.data()));
+
+    const produkty = snapshot.docs.map(doc => ({
+      ...doc.data(),
+      id: doc.id
+    }));
+
+    window.ustawProdukty(produkty);
+
   } catch (error) {
     console.error("Błąd Firebase:", error);
   }
